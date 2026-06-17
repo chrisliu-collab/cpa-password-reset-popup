@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPA系统 - 重置密码弹窗原型</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 30px;
+        }
+
+        /* 截图背景 */
+        .screenshot-container {
+            position: relative;
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .screenshot-placeholder {
+            width: 100%;
+            height: 600px;
+            background: linear-gradient(135deg, #f0f2f5 0%, #e8eaed 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 18px;
+            position: relative;
+        }
+
+        /* 遮罩层 */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            border-radius: 4px;
+        }
+
+        /* 弹窗容器 */
+        .modal {
+            background: #fff;
+            border-radius: 8px;
+            width: 480px;
+            max-width: 90%;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 弹窗头部 */
+        .modal-header {
+            padding: 24px 24px 20px;
+            border-bottom: 1px solid #e8e8e8;
+            position: relative;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            color: #999;
+            font-size: 20px;
+            line-height: 32px;
+            text-align: center;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            z-index: 10000;
+            animation: toastSlideIn 0.3s ease-out;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.error {
+            background: #ff4d4f;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(-50%) translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 弹窗内容 */
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            padding: 12px 16px;
+            border-radius: 4px;
+        }
+
+        .modal-description.success {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        /* 表单字段 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-label .required {
+            color: #ff4d4f;
+            margin-left: 4px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 40px;
+            padding: 8px 40px 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #007a8c;
+            box-shadow: 0 0 0 2px rgba(0, 122, 140, 0.1);
+        }
+
+        .form-input.error {
+            border-color: #ff4d4f;
+        }
+
+        .form-input.success {
+            border-color: #52c41a;
+        }
+
+        .eye-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            font-size: 16px;
+            user-select: none;
+        }
+
+        .eye-icon:hover {
+            color: #333;
+        }
+
+        /* 验证提示 */
+        .validation-tips {
+            margin-top: 8px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .validation-item {
+            display: flex;
+            align-items: center;
+            color: #999;
+            margin-bottom: 4px;
+        }
+
+        .validation-item.success {
+            color: #52c41a;
+        }
+
+        .validation-item.error {
+            color: #ff4d4f;
+        }
+
+        .validation-item::before {
+            content: '○';
+            margin-right: 6px;
+            font-size: 10px;
+        }
+
+        .validation-item.success::before {
+            content: '✓';
+            font-weight: bold;
+        }
+
+        .validation-item.error::before {
+            content: '✕';
+            font-weight: bold;
+        }
+
+        .error-message {
+            color: #ff4d4f;
+            font-size: 12px;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-message::before {
+            content: '⚠';
+            margin-right: 4px;
+        }
+
+        /* 弹窗底部按钮区 */
+        .modal-footer {
+            padding: 16px 24px;
+            background: #fafafa;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid #e8e8e8;
+        }
+
+        .modal-footer.center {
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+            height: 40px;
+            line-height: 24px;
+        }
+
+        .btn-default {
+            background: #fff;
+            border-color: #d9d9d9;
+            color: #333;
+        }
+
+        .btn-default:hover {
+            border-color: #007a8c;
+            color: #007a8c;
+        }
+
+        .btn-primary {
+            background: #007a8c;
+            color: #fff;
+            border-color: #007a8c;
+        }
+
+        .btn-primary:hover {
+            background: #006676;
+            border-color: #006676;
+        }
+
+        .btn-primary:disabled {
+            background: #d9d9d9;
+            border-color: #d9d9d9;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* 倒计时文本 */
+        .countdown-text {
+            color: #999;
+            font-size: 13px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .countdown-text .time {
+            color: #007a8c;
+            font-weight: 600;
+        }
+
+        /* 切换按钮 */
+        .switch-demo {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+            z-index: 9999;
+        }
+
+        .switch-btn {
+            padding: 10px 20px;
+            background: #007a8c;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0, 122, 140, 0.3);
+        }
+
+        .switch-btn:hover {
+            background: #006676;
+        }
+
+        .switch-btn.active {
+            background: #52c41a;
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 规格说明区域 */
+        .spec-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .spec-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #007a8c;
+        }
+
+        .spec-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .spec-content h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #007a8c;
+            margin: 16px 0 12px;
+        }
+
+        .spec-content ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .spec-content li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .spec-content li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #007a8c;
+            font-weight: bold;
+        }
+
+        .spec-content .highlight {
+            background: #e6f7ff;
+            padding: 2px 6px;
+            border-radius: 2px;
+            color: #0050b3;
+            font-weight: 500;
+        }
+
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        .spec-table th,
+        .spec-table td {
+            border: 1px solid #e8e8e8;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        .spec-table th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .spec-table td {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- 切换弹窗的控制按钮 -->
+    <div class="switch-demo">
+        <button class="switch-btn active" onclick="showModal('modal1')">弹窗1: 重置密码(1-3次)</button>
+        <button class="switch-btn" onclick="showModal('modal1-force')">弹窗1: 重置密码(≥4次)</button>
+        <button class="switch-btn" onclick="showModal('modal2')">弹窗2: 重置成功</button>
+        <button class="switch-btn" onclick="showModal('modal3')">弹窗3: 重置失败</button>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">CPA系统 - 重置密码弹窗原型设计</h1>
+
+        <!-- 规格说明 -->
+        <div class="spec-section">
+            <div class="spec-title">📋 弹窗交互规格说明</div>
+            <div class="spec-content">
+                <h4>1️⃣ 弹窗1：重置密码</h4>
+                <ul>
+                    <li><span class="highlight">触发时机</span>：CPA用户使用系统默认密码登录成功后弹出</li>
+                    <li><span class="highlight">按钮显示规则</span>：
+                        <ul style="margin-top: 8px; padding-left: 20px;">
+                            <li><strong>登录1-3次</strong>：显示右上角"关闭(×)"图标 + 底部"取消"按钮 + "重置"按钮</li>
+                            <li><strong>登录≥4次</strong>：只显示"重置"按钮，<strong>强制修改密码</strong></li>
+                        </ul>
+                    </li>
+                    <li><span class="highlight">密码规则</span>：8-16个字符，必须包含字母(a-z, A-Z) + 数字(0-9) + 特殊字符(!@#$%^&*.()等)</li>
+                    <li><span class="highlight">实时校验</span>：输入框失焦时检查格式，符合显示绿色边框，不符合显示红色边框</li>
+                    <li><span class="highlight">密码可见性</span>：默认隐藏，点击眼睛图标切换显示/隐藏</li>
+                    <li><span class="highlight">提交校验</span>：需检查两次密码是否一致，不一致提示"两次密码输入不一致，请检查后重新输入"</li>
+                </ul>
+
+                <h4>按钮逻辑</h4>
+                <table class="spec-table">
+                    <tr>
+                        <th>按钮</th>
+                        <th>显示条件</th>
+                        <th>行为说明</th>
+                    </tr>
+                    <tr>
+                        <td><strong>关闭 (×)</strong><br><span style="font-size: 12px; color: #999;">右上角图标</span></td>
+                        <td>使用默认密码登录<strong>三次内（含第三次）</strong>展示<br>超过三次不展示</td>
+                        <td>使用默认密码继续使用系统，下次登录时弹出</td>
+                    </tr>
+                    <tr>
+                        <td><strong>取消</strong><br><span style="font-size: 12px; color: #999;">底部按钮</span></td>
+                        <td>使用默认密码登录<strong>三次内（含第三次）</strong>展示<br>超过三次不展示</td>
+                        <td>使用默认密码继续使用系统，下次登录时弹出</td>
+                    </tr>
+                    <tr>
+                        <td><strong>重置</strong><br><span style="font-size: 12px; color: #999;">底部按钮</span></td>
+                        <td>始终展示</td>
+                        <td>提交新密码，调用接口：<br>• <strong>接口校验</strong>：空值校验、密码规则校验（如上）<br>• 接口成功，校验通过 → 弹出"重置密码成功"弹窗<br>• 接口失败 → 显示Toast提示"重置密码失败，请重试"（3秒后消失）</td>
+                    </tr>
+                </table>
+
+                <h4>⚠️ 特别说明</h4>
+                <ul>
+                    <li>登录<strong>1-3次</strong>：弹窗显示"关闭 (×)"图标 + "取消"按钮 + "重置"按钮</li>
+                    <li>登录<strong>4次及以上</strong>：弹窗只显示"重置"按钮，强制用户必须修改密码</li>
+                </ul>
+
+                <h4>2️⃣ 弹窗2：重置密码成功</h4>
+                <ul>
+                    <li><span class="highlight">触发时机</span>：弹窗1重置密码成功后自动弹出</li>
+                    <li><span class="highlight">自动跳转</span>：5秒倒计时后自动跳转至登录页面</li>
+                    <li><span class="highlight">立即登录</span>：点击按钮立即跳转至登录页面</li>
+                </ul>
+
+                <h4>3️⃣ 弹窗3：重置密码失败（接口报错）</h4>
+                <ul>
+                    <li><span class="highlight">触发时机</span>：点击"重置"按钮后，接口返回失败</li>
+                    <li><span class="highlight">提示方式</span>：Toast 提示"重置密码失败，请重试"（红色背景，3秒后自动消失）</li>
+                    <li><span class="highlight">弹窗状态</span>：保持弹窗1打开状态，用户可继续尝试</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 弹窗1：重置密码（登录1-3次，有关闭×和取消按钮） -->
+        <div class="screenshot-container" id="modal1">
+            <div class="screenshot-placeholder">
+                <span>CPA Partner 系统界面（此处叠加弹窗效果）</span>
+
+                <!-- 遮罩层 + 弹窗 -->
+                <div class="modal-overlay">
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h3 class="modal-title">重置密码</h3>
+                            <button class="modal-close" onclick="closeModal()" title="关闭">✕</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-description">
+                                ⚠️ 当前密码为系统为您设置的默认密码，为保证您的账户安全，请立即重置。
+                            </div>
+
+                            <form>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        请输入新密码
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="password" class="form-input" id="newPassword" placeholder="请输入新密码">
+                                        <span class="eye-icon" onclick="togglePassword('newPassword')">👁️</span>
+                                    </div>
+                                    <div class="validation-tips">
+                                        <div class="validation-item">密码长度为 8-16 个字符</div>
+                                        <div class="validation-item">包含字母 (a-z, A-Z)</div>
+                                        <div class="validation-item">包含数字 (0-9)</div>
+                                        <div class="validation-item">包含特殊字符 (!@#$%^&*. 等)</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        再次输入新密码
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="password" class="form-input" id="confirmPassword" placeholder="请再次输入新密码">
+                                        <span class="eye-icon" onclick="togglePassword('confirmPassword')">👁️</span>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-default" onclick="closeModal()">取消</button>
+                            <button class="btn btn-primary">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 弹窗1-强制版：重置密码（登录≥4次，无关闭×和取消按钮） -->
+        <div class="screenshot-container hidden" id="modal1-force">
+            <div class="screenshot-placeholder">
+                <span>CPA Partner 系统界面（此处叠加弹窗效果）</span>
+
+                <!-- 遮罩层 + 弹窗 -->
+                <div class="modal-overlay">
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h3 class="modal-title">重置密码</h3>
+                            <!-- 无关闭按钮 -->
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-description">
+                                ⚠️ 当前密码为系统为您设置的默认密码，为保证您的账户安全，<strong>必须立即重置</strong>。
+                            </div>
+
+                            <form>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        请输入新密码
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="password" class="form-input" id="newPasswordForce" placeholder="请输入新密码">
+                                        <span class="eye-icon" onclick="togglePassword('newPasswordForce')">👁️</span>
+                                    </div>
+                                    <div class="validation-tips">
+                                        <div class="validation-item">密码长度为 8-16 个字符</div>
+                                        <div class="validation-item">包含字母 (a-z, A-Z)</div>
+                                        <div class="validation-item">包含数字 (0-9)</div>
+                                        <div class="validation-item">包含特殊字符 (!@#$%^&*. 等)</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        再次输入新密码
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="password" class="form-input" id="confirmPasswordForce" placeholder="请再次输入新密码">
+                                        <span class="eye-icon" onclick="togglePassword('confirmPasswordForce')">👁️</span>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <!-- 只有重置按钮，无取消按钮 -->
+                            <button class="btn btn-primary">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 弹窗2：重置成功 -->
+        <div class="screenshot-container hidden" id="modal2">
+            <div class="screenshot-placeholder">
+                <span>CPA Partner 系统界面（此处叠加弹窗效果）</span>
+
+                <!-- 遮罩层 + 弹窗 -->
+                <div class="modal-overlay">
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h3 class="modal-title">重置密码成功</h3>
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-description success">
+                                ✅ 密码重置成功！请使用新密码重新登录系统。
+                            </div>
+                            <div class="countdown-text">
+                                <span class="time">5</span> 秒后自动跳转至登录页面...
+                            </div>
+                        </div>
+                        <div class="modal-footer center">
+                            <button class="btn btn-primary">立即登录</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 弹窗3：重置失败（Toast提示） -->
+        <div class="screenshot-container hidden" id="modal3">
+            <div class="screenshot-placeholder">
+                <span>CPA Partner 系统界面（此处叠加弹窗效果）</span>
+
+                <!-- Toast 提示 -->
+                <div class="toast error">
+                    ⚠️ 重置密码失败，请重试
+                </div>
+
+                <!-- 遮罩层 + 弹窗（保持弹窗1打开状态） -->
+                <div class="modal-overlay">
+                    <div class="modal">
+                        <div class="modal-header">
+                            <h3 class="modal-title">重置密码</h3>
+                        </div>
+                        <div class="modal-body">
+                            <div class="modal-description">
+                                ⚠️ 当前密码为系统为您设置的默认密码，为保证您的账户安全，请立即重置。
+                            </div>
+
+                            <form>
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        请输入新密码
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="password" class="form-input" id="newPassword3" placeholder="请输入新密码">
+                                        <span class="eye-icon" onclick="togglePassword('newPassword3')">👁️</span>
+                                    </div>
+                                    <div class="validation-tips">
+                                        <div class="validation-item">密码长度为 8-16 个字符</div>
+                                        <div class="validation-item">包含字母 (a-z, A-Z)</div>
+                                        <div class="validation-item">包含数字 (0-9)</div>
+                                        <div class="validation-item">包含特殊字符 (!@#$%^&*. 等)</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        再次输入新密码
+                                        <span class="required">*</span>
+                                    </label>
+                                    <div class="input-wrapper">
+                                        <input type="password" class="form-input" id="confirmPassword3" placeholder="请再次输入新密码">
+                                        <span class="eye-icon" onclick="togglePassword('confirmPassword3')">👁️</span>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-default" onclick="closeModal()">取消</button>
+                            <button class="btn btn-primary">重置</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 带验证状态的示例 -->
+        <div class="spec-section">
+            <div class="spec-title">🎨 交互状态演示</div>
+            <div class="spec-content">
+                <h4>密码输入状态示例</h4>
+
+                <div style="margin: 20px 0;">
+                    <p style="margin-bottom: 12px; font-weight: 600;">✅ 校验通过状态：</p>
+                    <div class="input-wrapper" style="max-width: 400px;">
+                        <input type="text" class="form-input success" value="Test@123456" readonly>
+                        <span class="eye-icon">👁️</span>
+                    </div>
+                    <div class="validation-tips" style="max-width: 400px;">
+                        <div class="validation-item success">密码长度为 8-16 个字符</div>
+                        <div class="validation-item success">包含字母 (a-z, A-Z)</div>
+                        <div class="validation-item success">包含数字 (0-9)</div>
+                        <div class="validation-item success">包含特殊字符 (!@#$%^&*. 等)</div>
+                    </div>
+                </div>
+
+                <div style="margin: 20px 0;">
+                    <p style="margin-bottom: 12px; font-weight: 600;">❌ 校验失败状态：</p>
+                    <div class="input-wrapper" style="max-width: 400px;">
+                        <input type="text" class="form-input error" value="abc123" readonly>
+                        <span class="eye-icon">👁️</span>
+                    </div>
+                    <div class="validation-tips" style="max-width: 400px;">
+                        <div class="validation-item error">密码长度为 8-16 个字符</div>
+                        <div class="validation-item success">包含字母 (a-z, A-Z)</div>
+                        <div class="validation-item success">包含数字 (0-9)</div>
+                        <div class="validation-item error">包含特殊字符 (!@#$%^&*. 等)</div>
+                    </div>
+                    <div class="error-message">请输入正确的密码格式</div>
+                </div>
+
+                <div style="margin: 20px 0;">
+                    <p style="margin-bottom: 12px; font-weight: 600;">⚠️ 两次密码不一致：</p>
+                    <div class="input-wrapper" style="max-width: 400px;">
+                        <input type="text" class="form-input error" value="Test@123456" readonly>
+                    </div>
+                    <div class="error-message">两次密码输入不一致，请检查后重新输入</div>
+                </div>
+
+                <div style="margin: 20px 0;">
+                    <p style="margin-bottom: 12px; font-weight: 600;">⚪ 空值状态：</p>
+                    <div class="input-wrapper" style="max-width: 400px;">
+                        <input type="password" class="form-input" placeholder="请输入新密码">
+                        <span class="eye-icon">👁️</span>
+                    </div>
+                    <div class="error-message">请输入登录密码</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 切换显示不同弹窗
+        function showModal(modalId) {
+            // 隐藏所有弹窗
+            document.querySelectorAll('.screenshot-container').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            // 显示指定弹窗
+            document.getElementById(modalId).classList.remove('hidden');
+
+            // 更新按钮状态
+            document.querySelectorAll('.switch-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // 切换密码可见性
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+            } else {
+                input.type = 'password';
+            }
+        }
+
+        // 关闭弹窗（模拟关闭行为）
+        function closeModal() {
+            alert('【模拟操作】使用默认密码继续，下次登录时再次弹出提醒');
+        }
+
+        // 页面加载完成后的初始化
+        window.onload = function() {
+            console.log('CPA 密码重置弹窗原型已加载');
+            console.log('点击右上角按钮可切换不同弹窗状态');
+        };
+    </script>
+</body>
+</html>
